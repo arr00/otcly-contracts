@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.26;
+pragma solidity ^0.8.17;
 
 import {IPermit2} from "permit2/src/interfaces/IPermit2.sol";
 import {SignatureTransferHelper} from "./helpers/SignatureTransferHelper.sol";
@@ -43,8 +43,9 @@ contract OTCSettlement is Ownable {
 
     uint256 public minFee;
 
-    constructor(address owner, address permit2) Ownable(owner) {
+    constructor(address owner, address permit2) Ownable() {
         PERMIT2 = IPermit2(permit2);
+        _transferOwnership(owner);
     }
 
     function fillOrder(
@@ -54,10 +55,9 @@ contract OTCSettlement is Ownable {
         uint256 takerPermit2Deadline,
         bytes calldata takerPermitSignature
     ) external payable {
-        require(
-            order.taker == address(0) || order.taker == msg.sender,
-            InvalidTaker()
-        );
+        if (order.taker != address(0) && order.taker != msg.sender) {
+            revert InvalidTaker();
+        }
 
         address cachedMaker = order.maker;
 
@@ -95,11 +95,15 @@ contract OTCSettlement is Ownable {
         );
 
         if (minFee != 0) {
-            require(msg.value >= minFee, InsufficientFee());
+            if (msg.value < minFee) {
+                revert InsufficientFee();
+            }
         }
         if (msg.value != 0) {
             (bool success, ) = owner().call{value: msg.value}("");
-            require(success, FeeTransferFailed());
+            if (!success) {
+                revert FeeTransferFailed();
+            }
         }
 
         emit OrderFilled(cachedMaker, msg.sender, order);
