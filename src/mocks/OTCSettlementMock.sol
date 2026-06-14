@@ -18,15 +18,14 @@ contract OTCSettlementMock is OTCSettlement {
         bytes32 witness,
         string calldata witnessTypeString
     ) public view returns (bytes32) {
-        return
-            _hashPermit2TypedData(
-                this.hashWithWitness(permit, witness, witnessTypeString)
-            );
+        return _hashPermit2TypedData(this.hashWithWitness(permit, witness, witnessTypeString));
     }
 
-    function hashPermitTransferFrom(
-        ISignatureTransfer.PermitTransferFrom calldata permit
-    ) public view returns (bytes32) {
+    function hashPermitTransferFrom(ISignatureTransfer.PermitTransferFrom calldata permit)
+        public
+        view
+        returns (bytes32)
+    {
         return _hashPermit2TypedData(this.hash(permit));
     }
 
@@ -38,22 +37,11 @@ contract OTCSettlementMock is OTCSettlement {
         return PermitHash.hashWithWitness(permit, witness, witnessTypeString);
     }
 
-    function hash(
-        ISignatureTransfer.PermitTransferFrom calldata permit
-    ) public view returns (bytes32) {
+    function hash(ISignatureTransfer.PermitTransferFrom calldata permit) public view returns (bytes32) {
         return PermitHash.hash(permit);
     }
 
-    function _hashPermit2TypedData(
-        bytes32 dataHash
-    ) private view returns (bytes32) {
-        return
-            keccak256(
-                abi.encodePacked(
-                    "\x19\x01",
-                    _PERMIT2_DOMAIN_SEPARATOR,
-                    dataHash
-                )
-            );
+    function _hashPermit2TypedData(bytes32 dataHash) private view returns (bytes32) {
+        return keccak256(abi.encodePacked("\x19\x01", _PERMIT2_DOMAIN_SEPARATOR, dataHash));
     }
 }

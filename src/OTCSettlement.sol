@@ -19,11 +19,7 @@ contract OTCSettlement is Ownable {
         uint256 deadline;
     }
 
-    event OrderFilled(
-        address indexed maker,
-        address indexed taker,
-        Order order
-    );
+    event OrderFilled(address indexed maker, address indexed taker, Order order);
 
     event MinFeeSet(uint256 minFee);
 
@@ -31,10 +27,9 @@ contract OTCSettlement is Ownable {
     error InsufficientFee();
     error FeeTransferFailed();
 
-    bytes32 public immutable ORDER_TYPEHASH =
-        keccak256(
-            "Order(address maker,address taker,address tokenIn,address tokenOut,uint256 amountIn,uint256 amountOut,uint256 nonce,uint256 deadline)"
-        );
+    bytes32 public immutable ORDER_TYPEHASH = keccak256(
+        "Order(address maker,address taker,address tokenIn,address tokenOut,uint256 amountIn,uint256 amountOut,uint256 nonce,uint256 deadline)"
+    );
 
     string public constant WITNESS_TYPE_STRING =
         "Order witness)Order(address maker,address taker,address tokenIn,address tokenOut,uint256 amountIn,uint256 amountOut,uint256 nonce,uint256 deadline)TokenPermissions(address token,uint256 amount)";
@@ -100,7 +95,7 @@ contract OTCSettlement is Ownable {
             }
         }
         if (msg.value != 0) {
-            (bool success, ) = owner().call{value: msg.value}("");
+            (bool success,) = owner().call{value: msg.value}("");
             if (!success) {
                 revert FeeTransferFailed();
             }

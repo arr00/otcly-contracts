@@ -14,23 +14,13 @@ library SignatureTransferHelper {
         uint256 nonce,
         uint256 deadline
     ) internal {
-        ISignatureTransfer.TokenPermissions
-            memory tokenPermission = ISignatureTransfer.TokenPermissions({
-                token: token,
-                amount: amount
-            });
-        ISignatureTransfer.PermitTransferFrom
-            memory permitTransferFrom = ISignatureTransfer.PermitTransferFrom({
-                permitted: tokenPermission,
-                nonce: nonce,
-                deadline: deadline
-            });
+        ISignatureTransfer.TokenPermissions memory tokenPermission =
+            ISignatureTransfer.TokenPermissions({token: token, amount: amount});
+        ISignatureTransfer.PermitTransferFrom memory permitTransferFrom =
+            ISignatureTransfer.PermitTransferFrom({permitted: tokenPermission, nonce: nonce, deadline: deadline});
         permit2.permitTransferFrom(
             permitTransferFrom,
-            ISignatureTransfer.SignatureTransferDetails({
-                to: to,
-                requestedAmount: amount
-            }),
+            ISignatureTransfer.SignatureTransferDetails({to: to, requestedAmount: amount}),
             from,
             signature
         );
@@ -48,23 +38,13 @@ library SignatureTransferHelper {
         bytes32 witness,
         string memory witnessTypeString
     ) internal {
-        ISignatureTransfer.TokenPermissions
-            memory tokenPermission = ISignatureTransfer.TokenPermissions({
-                token: token,
-                amount: amount
-            });
-        ISignatureTransfer.PermitTransferFrom
-            memory permitTransferFrom = ISignatureTransfer.PermitTransferFrom({
-                permitted: tokenPermission,
-                nonce: nonce,
-                deadline: deadline
-            });
+        ISignatureTransfer.TokenPermissions memory tokenPermission =
+            ISignatureTransfer.TokenPermissions({token: token, amount: amount});
+        ISignatureTransfer.PermitTransferFrom memory permitTransferFrom =
+            ISignatureTransfer.PermitTransferFrom({permitted: tokenPermission, nonce: nonce, deadline: deadline});
         permit2.permitWitnessTransferFrom(
             permitTransferFrom,
-            ISignatureTransfer.SignatureTransferDetails({
-                to: to,
-                requestedAmount: amount
-            }),
+            ISignatureTransfer.SignatureTransferDetails({to: to, requestedAmount: amount}),
             from,
             witness,
             witnessTypeString,
