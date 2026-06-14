@@ -1,0 +1,1 @@
+[![codecov](https://codecov.io/github/arr00/otc-contracts/graph/badge.svg?token=O9FAFXVJSL)](https://codecov.io/github/arr00/otc-contracts)
