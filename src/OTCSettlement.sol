@@ -19,15 +19,20 @@ contract OTCSettlement is Ownable {
         uint256 deadline;
     }
 
+    /// @notice Emitted when an order is filled.
     event OrderFilled(address indexed maker, address indexed taker, Order order);
 
+    /// @notice Emitted when the minimum fee is set.
     event MinFeeSet(uint256 minFee);
 
+    /// @notice Thrown when the taker is invalid.
     error InvalidTaker();
+    /// @notice Thrown when the fee is insufficient.
     error InsufficientFee();
+    /// @notice Thrown when the fee transfer fails.
     error FeeTransferFailed();
 
-    bytes32 public immutable ORDER_TYPEHASH = keccak256(
+    bytes32 public constant ORDER_TYPEHASH = keccak256(
         "Order(address maker,address taker,address tokenIn,address tokenOut,uint256 amountIn,uint256 amountOut,uint256 nonce,uint256 deadline)"
     );
 
@@ -43,6 +48,17 @@ contract OTCSettlement is Ownable {
         _transferOwnership(owner);
     }
 
+    /**
+     * @notice Fill an Otcly order. Must be called by the taker. All the ETH value
+     * is forwarded to the owner of the contract. The fee must be greater than or
+     * equal to the minimum fee.
+     *
+     * @param order The order to fill.
+     * @param makerSignature The permit2 with witness signature for the maker.
+     * @param takerPermit2Nonce The nonce for the taker's permit2.
+     * @param takerPermit2Deadline The deadline for the taker's permit2.
+     * @param takerPermitSignature The permit2 signature for the taker.
+     */
     function fillOrder(
         Order calldata order,
         bytes calldata makerSignature,
@@ -104,6 +120,7 @@ contract OTCSettlement is Ownable {
         emit OrderFilled(cachedMaker, msg.sender, order);
     }
 
+    /// @notice Set the minimum fee for filling an order. Must be called by the owner.
     function setMinFee(uint256 _minFee) external onlyOwner {
         minFee = _minFee;
         emit MinFeeSet(_minFee);
