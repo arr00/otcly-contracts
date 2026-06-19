@@ -5,17 +5,36 @@ import {IPermit2} from "permit2/src/interfaces/IPermit2.sol";
 import {SignatureTransferHelper} from "./helpers/SignatureTransferHelper.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
+/**
+ * @author arr00
+ * @notice Atomic OTCSettlement contract. This contract never takes custody of funds
+ * and always utilizes Permit2 to transfer funds on behalf of users. There are no
+ * lingering approvals granted to this contract. All signatures are verified by Permit2
+ * (which supports ERC-1271). Order params are enforced by the witness passed to
+ * Permit2.
+ *
+ * WARNING: The owner of this contract can cause calls to {fillOrder} to fail by rejecting
+ * ETH transfers.
+ */
 contract OTCSettlement is Ownable {
     using SignatureTransferHelper for IPermit2;
 
     struct Order {
+        // Order maker
         address maker;
+        // Order taker. Value of 0 allows any taker.
         address taker;
+        // ERC-20 input token (what the maker pays)
         address tokenIn;
+        // ERC-20 output token (what the maker receives)
         address tokenOut;
+        // Amount of `tokenIn` the maker pays
         uint256 amountIn;
+        // Amount of `tokenOut` the maker receives
         uint256 amountOut;
+        // Order and Permit2 nonce.
         uint256 nonce;
+        // Order and Permit2 deadline.
         uint256 deadline;
     }
 
