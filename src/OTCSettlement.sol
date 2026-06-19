@@ -4,6 +4,7 @@ pragma solidity ^0.8.17;
 import {IPermit2} from "permit2/src/interfaces/IPermit2.sol";
 import {SignatureTransferHelper} from "./helpers/SignatureTransferHelper.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 
 /**
  * @author arr00
@@ -15,8 +16,11 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
  *
  * WARNING: The owner of this contract can cause calls to {fillOrder} to fail by rejecting
  * ETH transfers.
+ *
+ * NOTE: This contract may not perform as expected with non-standard ERC-20s--such as
+ * fee on transfer or rebasing tokens.
  */
-contract OTCSettlement is Ownable {
+contract OTCSettlement is Ownable, ReentrancyGuard {
     using SignatureTransferHelper for IPermit2;
 
     struct Order {
@@ -84,7 +88,7 @@ contract OTCSettlement is Ownable {
         uint256 takerPermit2Nonce,
         uint256 takerPermit2Deadline,
         bytes calldata takerPermitSignature
-    ) external payable {
+    ) external payable nonReentrant {
         if (order.taker != address(0) && order.taker != msg.sender) {
             revert InvalidTaker();
         }
