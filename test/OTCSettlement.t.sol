@@ -324,7 +324,7 @@ contract OTCSettlementTest is Permit2Test {
 
     function orderToMakerPermitTransferFrom(OTCSettlement.Order memory order)
         private
-        view
+        pure
         returns (ISignatureTransfer.PermitTransferFrom memory)
     {
         ISignatureTransfer.TokenPermissions memory tokenPermission =
