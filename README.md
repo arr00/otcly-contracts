@@ -1,6 +1,5 @@
 # OTC Settlement
 
-[![CI](https://github.com/arr00/otc-contracts/actions/workflows/test.yml/badge.svg)](https://github.com/arr00/otc-contracts/actions/workflows/test.yml)
 [![codecov](https://codecov.io/github/arr00/otc-contracts/graph/badge.svg?token=O9FAFXVJSL)](https://codecov.io/github/arr00/otc-contracts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
