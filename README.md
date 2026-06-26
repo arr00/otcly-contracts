@@ -1,9 +1,9 @@
-# OTC Settlement
+# OTCLY
 
 [![codecov](https://codecov.io/github/arr00/otc-contracts/graph/badge.svg?token=O9FAFXVJSL)](https://codecov.io/github/arr00/otc-contracts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Atomic, non-custodial over-the-counter (OTC) token settlement built on [Permit2](https://github.com/Uniswap/permit2).
+Atomic, non-custodial over-the-counter (OTC) token settlement built on [Permit2](https://github.com/Uniswap/permit2). Live at [Otcly.com](https://www.otcly.com).
 
 ## Overview
 
