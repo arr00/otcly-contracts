@@ -20,7 +20,6 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          submodules: recursive
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
@@ -28,11 +27,19 @@ jobs:
       - name: Show Forge version
         run: forge --version
 
+      # Dependencies come from soldeer (dependencies/), pinned by soldeer.lock.
+      - name: Install dependencies
+        run: forge soldeer install
+
       - name: Run Forge fmt
         run: forge fmt --check
 
       - name: Run Forge build
         run: forge build --sizes
+
+      # One profile covers both the Permit2 settlement and the confidential settlement.
+      - name: Run Forge test
+        run: forge test -vv
 
       - name: Run Forge coverage
         run: forge coverage --ir-minimum --report lcov

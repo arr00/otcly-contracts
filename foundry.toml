@@ -1,9 +1,82 @@
+# One Foundry project, one profile. `forge build` and `forge test` cover both the Permit2
+# settlement (src/) and the confidential settlement (src/confidential/).
+#
+# Two things make that possible without splitting profiles:
+#
+#   * solc is deliberately NOT pinned. Foundry resolves a version per pragma subgraph, so the
+#     permit2-constrained sources compile at 0.8.17 while the confidential tree compiles at the
+#     newest 0.8.x, in the same run. `evm_version` is clamped per group, so cancun here does not
+#     break the older group.
+#   * context-scoped remappings. OTCSettlement.sol needs OpenZeppelin 4.x
+#     (`security/ReentrancyGuard.sol` exists only there) while the FHE stack needs 5.x, and
+#     OpenZeppelin confidential-contracts' own sources import v5 paths. The global mapping is v4;
+#     the `<dir>:` prefixed entries override it to v5 for the trees that need it.
+#
+# NOTE: expect a harmless `ERROR ... openzeppelin-contracts-v4-4.9.6/contracts/utils/
+# ReentrancyGuard.sol: No such file` line during Foundry's source scan. The scan ignores context
+# remappings; the actual compile resolves correctly. Not worth chasing.
+#
+# NOTE: the Permit2 settlement compiles at the newest 0.8.x + cancun here, not 0.8.17 + london, so
+# this repo no longer reproduces the bytecode of the live mainnet/Sepolia deployments. Accepted
+# deliberately -- see docs/confidential-otc.md §11.
+#
+# Install dependencies with `forge soldeer install` (pins live in soldeer.lock).
 [profile.default]
 src = "src"
+test = "test"
+script = "script"
 out = "out"
-libs = ["lib"]
+libs = ["dependencies"]
 
+evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
+# Required, not stylistic: the confidential fill callback is stack-too-deep without it.
 via_ir = true
-solc_version = "0.8.17"
+
+remappings = [
+    "forge-std/=dependencies/forge-std-1.16.1/src/",
+    # Imports are `permit2/src/...`, so this stops above src/.
+    "permit2/=dependencies/permit2-cc56ad0/",
+    # permit2/src needs solmate, and soldeer does not fetch a git dependency's submodules,
+    # so solmate is an explicit dependency here rather than permit2's own lib/solmate.
+    "solmate/=dependencies/solmate-8d910d8/",
+    # OpenZeppelin: v4 by default, v5 for the trees that require it.
+    "@openzeppelin/contracts/=dependencies/openzeppelin-contracts-v4-4.9.6/contracts/",
+    "src/confidential/:@openzeppelin/contracts/=dependencies/@openzeppelin-contracts-5.6.1/",
+    "test/confidential/:@openzeppelin/contracts/=dependencies/@openzeppelin-contracts-5.6.1/",
+    "script/confidential/:@openzeppelin/contracts/=dependencies/@openzeppelin-contracts-5.6.1/",
+    "dependencies/@openzeppelin-confidential-contracts-0.5.3/:@openzeppelin/contracts/=dependencies/@openzeppelin-contracts-5.6.1/",
+    # FHE stack. Pinned to @fhevm/solidity 0.11.1: that is what forge-fhevm's vendored host
+    # contracts are generated from (fhevm v0.11.0) and what OpenZeppelin confidential-contracts
+    # 0.5.3 peer-pins. ZamaConfig's protocol addresses are identical to 0.13.4's for Ethereum and
+    # Sepolia, so a contract built here talks to the same deployed ACL / coprocessor / KMS verifier.
+    "forge-fhevm/=dependencies/forge-fhevm-062a5f0/src/",
+    "@fhevm/host-contracts/=dependencies/forge-fhevm-062a5f0/src/fhevm-host/",
+    "@fhevm/solidity/=dependencies/@fhevm-solidity-0.11.1/",
+    "encrypted-types/=dependencies/@encrypted-types-0.0.4/",
+    "@openzeppelin/confidential-contracts/=dependencies/@openzeppelin-confidential-contracts-0.5.3/contracts/",
+]
+
+# Pins for the project. Revs for the git entries are the ones the retired git submodules
+# pointed at (see git history for foundry.lock), so the Permit2 settlement builds from
+# byte-identical sources.
+#
+# Two of these are git rather than registry entries on purpose:
+#   - openzeppelin-contracts-v4: the registry packages are built from the npm tarball, which
+#     omits contracts/mocks/ -- and test/OTCSettlement.t.sol uses ERC1271WalletMock.
+#   - permit2 and solmate: not published to the soldeer registry.
+[dependencies]
+forge-std = "1.16.1"
+"openzeppelin-contracts-v4" = { version = "4.9.6", git = "https://github.com/OpenZeppelin/openzeppelin-contracts.git", rev = "dc44c9f1a4c3b10af99492eed84f83ed244203f6" }
+permit2 = { version = "cc56ad0", git = "https://github.com/Uniswap/permit2.git", rev = "cc56ad0f3439c502c246fc5cfcc3db92bb8b7219" }
+solmate = { version = "8d910d8", git = "https://github.com/transmissions11/solmate.git", rev = "8d910d876f51c3b2585c9109409d601f600e68e1" }
+"@encrypted-types" = "0.0.4"
+"@fhevm-solidity" = "0.11.1"
+"@openzeppelin-contracts" = "5.6.1"
+"@openzeppelin-confidential-contracts" = { version = "0.5.3", git = "https://github.com/OpenZeppelin/openzeppelin-confidential-contracts.git", rev = "v0.5.3" }
+"forge-fhevm" = { version = "062a5f0", git = "https://github.com/zama-ai/forge-fhevm.git", rev = "062a5f037618206179addae3ef86f7d47a38ce18" }
+
+[soldeer]
+remappings_generate = false
+recursive_deps = false

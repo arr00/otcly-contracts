@@ -2,12 +2,16 @@
 cache/
 out/
 
+# Soldeer dependencies for the confidential profile (pinned in foundry.toml / soldeer.lock)
+dependencies/
+
 # Ignores development broadcast logs
 !/broadcast
 /broadcast/*/31337/
 /broadcast/**/dry-run/
 
-# Docs
+# Docs: forge doc output, and the hand-written design reference.
+# docs/confidential-otc.md is deliberately local-only -- do not commit it.
 docs/
 
 # Dotenv file
