@@ -44,6 +44,7 @@ The owner can set a `minFee` via `setMinFee`. When a fee is required, the taker 
 | --- | --- |
 | [`src/OTCSettlement.sol`](src/OTCSettlement.sol) | Main settlement contract. |
 | [`src/helpers/SignatureTransferHelper.sol`](src/helpers/SignatureTransferHelper.sol) | Thin wrappers around Permit2's `permitTransferFrom` and `permitWitnessTransferFrom`. |
+| [`src/confidential/ConfidentialOTCSettlement.sol`](src/confidential/ConfidentialOTCSettlement.sol) | Confidential-token (ERC-7984 / Zama FHEVM) settlement. **Unaudited and not deployed on any chain.** Separate from the Permit2 path above, which it does not modify. |
 
 ## Notes & warnings
 
@@ -55,8 +56,8 @@ The owner can set a `minFee` via `setMinFee`. When a fee is required, the taker 
 This is a [Foundry](https://book.getfoundry.sh/) project.
 
 ```sh
-# Install dependencies (git submodules)
-forge install
+# Install dependencies (soldeer, pinned in soldeer.lock)
+forge soldeer install
 
 # Build
 forge build
